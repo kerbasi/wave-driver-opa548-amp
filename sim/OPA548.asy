@@ -1,0 +1,42 @@
+Version 4
+SymbolType CELL
+LINE Normal -64 -80 -64 80
+LINE Normal -64 -80 80 0
+LINE Normal -64 80 80 0
+LINE Normal -80 32 -64 32
+LINE Normal -80 -32 -64 -32
+LINE Normal 80 0 96 0
+LINE Normal 0 -80 0 -44
+LINE Normal -32 80 -32 62
+LINE Normal 16 80 16 36
+LINE Normal 64 80 64 9
+LINE Normal -56 32 -46 32
+LINE Normal -51 27 -51 37
+LINE Normal -56 -32 -46 -32
+WINDOW 0 -56 -96 Left 2
+WINDOW 3 -56 -72 Left 2
+SYMATTR Value OPA548
+SYMATTR Prefix X
+SYMATTR ModelFile models/sbom088/OPA548.LIB
+SYMATTR Description TI OPA548 High-Voltage, High-Current Power Op-Amp (TO-220-7)
+PIN -80 32 NONE 8
+PINATTR PinName +IN
+PINATTR SpiceOrder 1
+PIN -80 -32 NONE 8
+PINATTR PinName -IN
+PINATTR SpiceOrder 2
+PIN -32 80 BOTTOM 8
+PINATTR PinName ILIM
+PINATTR SpiceOrder 3
+PIN 16 80 BOTTOM 8
+PINATTR PinName V-
+PINATTR SpiceOrder 4
+PIN 0 -80 TOP 8
+PINATTR PinName V+
+PINATTR SpiceOrder 5
+PIN 96 0 NONE 8
+PINATTR PinName OUT
+PINATTR SpiceOrder 6
+PIN 64 80 BOTTOM 8
+PINATTR PinName E/S
+PINATTR SpiceOrder 7

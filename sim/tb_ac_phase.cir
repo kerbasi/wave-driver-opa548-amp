@@ -1,0 +1,45 @@
+* Testbench 1: AC Frequency Response, Phase Error (1-500 Hz), and Z(f) Extraction Accuracy
+.include "opa548_amp_core.lib"
+
+* Power supplies (+/-15 V)
+V_POS   VP      0       DC 15
+V_NEG   VN      0       DC -15
+
+* AC stimulus (1 V AC)
+V_IN    IN_BNC  0       AC 1
+
+* Step Gain configuration: 1 = G=2 (10k/100p), 2 = G=3 (20k/56p)
+.step param GAIN_CFG list 1 2
+.param RF_VAL = if(GAIN_CFG==1, 10k, 20k)
+.param CF_VAL = if(GAIN_CFG==1, 100p, 56p)
+
+* Amplifier under test
+XAMP IN_BNC OUT_AMP DRV_TOP VP VN 0 OPA548_AMP RF_VAL={RF_VAL} CF_VAL={CF_VAL} R_ILIM=75.0k
+
+* Current sense zero-V source for exact true load current
+V_ISENSE DRV_TOP LOAD_TOP DC 0
+XLOAD    LOAD_TOP 0 WAVE_DRIVER_LOAD
+
+* Sweep 0.5 Hz to 10 MHz, 200 pts/dec
+.ac dec 200 0.5 10Meg
+
+* Measurements for 1-500 Hz passband and HF peaking
+.meas AC gain_1hz    FIND mag(V(DRV_TOP)) AT 1
+.meas AC phase_1hz   FIND ph(V(DRV_TOP))  AT 1
+.meas AC gain_55hz   FIND mag(V(DRV_TOP)) AT 55
+.meas AC phase_55hz  FIND ph(V(DRV_TOP))  AT 55
+.meas AC gain_500hz  FIND mag(V(DRV_TOP)) AT 500
+.meas AC phase_500hz FIND ph(V(DRV_TOP))  AT 500
+.meas AC gain_max    MAX mag(V(DRV_TOP))
+.meas AC f_peak      WHEN mag(V(DRV_TOP))=gain_max
+.meas AC bw_3db      WHEN mag(V(DRV_TOP))=gain_1hz/sqrt(2) FALL=LAST
+
+* Impedance measurement error at 1 Hz, 55 Hz (resonance), 500 Hz
+* Z_meas = 1.0 * V(DRV_TOP) / (V(OUT_AMP) - V(DRV_TOP))
+* Z_true = V(DRV_TOP) / I(V_ISENSE)
+.meas AC zmeas_55hz  FIND mag(V(DRV_TOP)/(V(OUT_AMP)-V(DRV_TOP))) AT 55
+.meas AC ztrue_55hz  FIND mag(V(DRV_TOP)/I(V_ISENSE)) AT 55
+.meas AC zph_err_55  FIND ph(V(DRV_TOP)/(V(OUT_AMP)-V(DRV_TOP))) - ph(V(DRV_TOP)/I(V_ISENSE)) AT 55
+.meas AC zph_err_500 FIND ph(V(DRV_TOP)/(V(OUT_AMP)-V(DRV_TOP))) - ph(V(DRV_TOP)/I(V_ISENSE)) AT 500
+
+.end

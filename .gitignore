@@ -1,0 +1,22 @@
+# LTspice binary simulation outputs & generated netlists
+sim/*.raw
+sim/*.fft
+sim/*.net
+sim/*.log
+sim/models/*.zip
+
+# KiCad temporary, lock, and backup files
+kicad/*-backups/
+kicad/*.lck
+kicad/*.kicad_prl
+kicad/fp-info-cache
+kicad/*_report.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

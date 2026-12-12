@@ -1,0 +1,41 @@
+* Testbench 3: Transient Step Response & ILIM Current Limit Verification
+.include "opa548_amp_core.lib"
+
+* Power supplies (+/-15 V)
+V_POS   VP      0       DC 15
+V_NEG   VN      0       DC -15
+
+* Mode 1: Small-signal step (0 to 1 V -> 2 V output) into voice coil
+* Mode 2: Small-signal step (0 to 1 V -> 2 V output) into open circuit
+* Mode 3: Current-limit overload ramp (0 to 6 V -> wants 12 V / 8 Ohm = 1.5 A) into 8 Ohm
+* Mode 4: Short-circuit fault (2 V sine at 50 Hz into 0.1 Ohm short)
+.step param TEST_MODE list 1 2 3 4
+
+* Stimulus
+V_STEP  IN_STEP 0       PULSE(0 1 100u 1u 1u 500u 2m)
+V_RAMP  IN_RAMP 0       PWL(0 0 1m 0 11m 6 12m 6)
+V_SHORT IN_SHRT 0       SINE(0 3 50)
+
+* Mux stimulus
+E_IN    IN_BNC  0       VALUE={if(TEST_MODE<=2, V(IN_STEP), if(TEST_MODE==3, V(IN_RAMP), V(IN_SHRT)))}
+
+* Amplifier under test (G=2, R_ILIM=75.0k)
+XAMP IN_BNC OUT_AMP DRV_TOP VP VN 0 OPA548_AMP RF_VAL=10k CF_VAL=100p R_ILIM=75.0k
+
+* Selectable loads
+R_SW_VC DRV_TOP VC_TOP  {if(TEST_MODE==1, 1u, 1G)}
+XLOAD   VC_TOP  0       WAVE_DRIVER_LOAD
+
+R_SW_8  DRV_TOP 0       {if(TEST_MODE==3, 8.0, 1G)}
+R_SW_SC DRV_TOP 0       {if(TEST_MODE==4, 0.1, 1G)}
+
+* Run 20 ms to capture 50 Hz full cycle in Mode 4 (and step in first 1 ms)
+.tran 0 20m 0 2u
+
+* Measurements
+.meas TRAN v_step_peak MAX V(DRV_TOP) FROM 100u TO 500u
+.meas TRAN v_step_ss   FIND V(DRV_TOP) AT 500u
+.meas TRAN i_shunt_max MAX (V(OUT_AMP)-V(DRV_TOP))
+.meas TRAN i_shunt_min MIN (V(OUT_AMP)-V(DRV_TOP))
+
+.end

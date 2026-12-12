@@ -1,0 +1,27 @@
+Designator,Qty,Value,Description,Package/Footprint,Manufacturer,MPN,Sourcing,Notes
+U1,1,OPA548T,"TI Power Op-Amp, 7-pin TO-220 staggered (tab = V-)",TO-220-7 Staggered,Texas Instruments,OPA548T,Mouser / DigiKey,Verify staggered lead-form OPA548T (not straight OPA548T-1)
+PS1,1,TEN 30-2422,"Isolated DC-DC Converter, 18-36V in -> +/-12V @ +/-1.25A (30W)","2""x1"" DIP-6 (50.8x25.4mm)",TRACO / CUI / Cincon,TEN 30-2422 (or CUI PQA30-D24-D12-D / Cincon EC5BE24-12D),Mouser / DigiKey,"Industry-standard 2""x1"" dual +/-12V footprint (RECOM RP30-2412DE also fits)"
+R7,1,1.0 Ω 5W 1%,"High-side current-sense shunt, non-inductive",Axial 5W (P25.4mm),Vishay Dale / Ohmite,LVR051R000FE73 (or Ohmite WNP5R1R0FET),Mouser / DigiKey,"Must be non-inductive, 1% tolerance, 3-5 W"
+R6,1,10 Ω 1W 5%,"Zobel network resistor, metal oxide non-inductive",Axial 1W (P15.24mm),Yageo / Vishay,FMP100JR-52-10R,Mouser / DigiKey,Placed BEFORE 1 Ohm shunt
+"R2, R3, R4",3,10.0 kΩ 1%,"Input series & G=2 feedback resistors, 1/4 W metal film",Axial 1/4W (P10.16mm),Yageo / Vishay,MFR-25FBF52-10K,Mouser / DigiKey,Swap R4 to 20.0k (+ C2=56pF) if G=3 needed
+R1,1,47.0 kΩ 1%,"BNC input pull-down resistor, 1/4 W metal film",Axial 1/4W (P10.16mm),Yageo / Vishay,MFR-25FBF52-47K,Mouser / DigiKey,Prevents floating input when BNC unplugged
+R5,1,75.0 kΩ 1%,ILIM programming resistor (Pin 3 to Pin 4 V-),Axial 1/4W (P10.16mm),Yageo / Vishay,MFR-25FBF52-75K,Mouser / DigiKey,Sets I_LIM ~ 0.84 A nom (<0.95 A max) to protect 1 A fuse
+R8,1,2.2 kΩ 1%,"Power-Good LED current-limit resistor, 1/4 W",Axial 1/4W (P10.16mm),Yageo / Vishay,MFR-25FBF52-2K2,Mouser / DigiKey,~4.5 mA LED current on +12 V
+"L1, L2",2,10 µH 2A,LC output pi-filter power inductors (low DCR < 50 mΩ),Radial D10mm P5.0mm,Bourns / Wurth,RLB1014-100ML (or Fastron 07P-100M),Mouser / DigiKey,Attenuates DC-DC switching ripple by >45 dB
+F1,1,2A PTC,"Resettable PTC polyfuse, 30-60 V, 1.85-2.5 A hold",Radial P5.1mm,Bourns,MF-R185 (or MF-R250),Mouser / DigiKey,Input overcurrent protection on 24 V rail
+D3,1,1N5822,"Reverse-polarity protection Schottky diode (40 V, 3 A)",DO-201AD Axial,onsemi / Vishay,1N5822RLG,Mouser / DigiKey,Protects DC-DC module from reversed 24 V barrel plug
+"D1, D2",2,1N5819,"Output-to-rail Schottky clamp diodes (40 V, 1 A)",DO-41 Axial,onsemi / Vishay,1N5819RLG,Mouser / DigiKey,Protects OPA548 output from voice-coil inductive kickback
+D4,1,Green LED,3 mm Green Power-Good indicator LED,T-1 (3 mm) THT,Kingbright / Lite-On,WP710A10GD,Mouser / DigiKey / Local,+12 V rail active indicator
+"C1, C2",2,100 pF 50V C0G,"Input HF filter (C1) & nested HF feedback (C2), C0G/NP0",Radial Disc P5.0mm,TDK / Murata,FG18C0G1H101JNT06,Mouser / DigiKey,Use C0G/NP0 dielectric for stability
+"C3, C4, C5, C11",4,100 nF 50V X7R,"Zobel (C3), local V+/V- (C4, C5) & 24V input (C11) ceramic caps",Radial Disc P5.0mm,TDK / Murata,FG28X7R1H104KNT06,Mouser / DigiKey,Place C4/C5 right at U1 Pins 4 & 5
+"C8, C9, C10",3,100 µF 35V,"DC-DC input (C10) & pre-LC filter (C8, C9) low-ESR electrolytics",Radial D10mm P5.0mm,Nichicon / Panasonic,EEU-FR1V101,Mouser / DigiKey,"Note C9 polarity: (+) to GND, (-) to VN_RAW!"
+"C6, C7",2,470 µF 35V,"Post-LC bulk V+/V- electrolytic decoupling, 105°C low-ESR",Radial D10mm P5.0mm,Nichicon / Panasonic,EEU-FR1V471,Mouser / DigiKey,"Note C7 polarity: (+) to GND, (-) to -12V!"
+J1,1,BNC_IN,Right-angle PCB-mount 50 Ω BNC jack,BNC Horizontal PCB,TE Connectivity,1478035-1 (or 5227161-1),Mouser / DigiKey / Local,Connects oscilloscope waveform generator
+J2,1,24V_DC_IN,PCB-mount 5.5 × 2.1 mm DC power barrel jack (center +),CUI PJ-102AH,CUI Devices,PJ-102AH,Mouser / DigiKey / Local,Accepts standard 24 V DC / 2 A wall brick
+J3,1,DRV_OUT,2-pin 5.08 mm pitch screw terminal (DRV+ / GND),Phoenix MKDS 1.5/2-5.08,Phoenix Contact / Generic,1715721 (or generic KF301-2P),AliExpress / Local,Wires to panel-mount 4 mm banana jacks
+"TP1, TP2, TP3",3,Scope Test Points,"Miniature PCB scope probe loops (CH1_VDRV, CH2_VOUT, GND)",Keystone 5000-5004,Keystone Electronics,5000 (Red) / 5001 (Black),Mouser / DigiKey / Local,Easy hookup for Ch1 & Ch2 differential probe
+PSU_EXT,1,24 V DC / 2 A Brick,External UL/CE-listed 24 V DC 2 A wall/desktop power adapter (5.5×2.1 mm center +),External Wall Brick,Mean Well / Generic,GST40A24-P1J (or GST60A24),Mouser / DigiKey / Local,Zero exposed mains inside lab enclosure
+MECH1,1,TO-220 Heatsink,"Extruded aluminum TO-220 heatsink, <= 5 °C/W",TO-220 Bolt-On,Aavid / Generic,529802B02500G (or >=40x30x25mm),AliExpress / Local,Keeps T_J ~ 54°C normal at +/-12V
+MECH2,1,TO-220 Isolation Kit,Sil-Pad / Mica insulator + M3 nylon shoulder washer + M3 screw,TO-220 Kit,Bergquist / Generic,SP400-0.007-00-54 + M3 bushing,AliExpress / Local,MANDATORY! OPA548T tab is internally connected to V-!
+MECH3,2,Banana Jacks (Pair),Panel-mount 4 mm insulated binding posts (Red & Black),Panel Mount,Generic,4 mm Binding Post Pair,AliExpress / Local,For Arbor Scientific P7-1000 wave driver leads
+MECH4,1,Enclosure + Standoffs,Project enclosure + 4x M3 brass standoffs/screws,Fits 130x75mm PCB,Generic,150x95x50mm (approx),AliExpress / Local,Ensure airflow around heatsink

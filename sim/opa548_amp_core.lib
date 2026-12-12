@@ -1,0 +1,60 @@
+* Mechanical Wave Driver Voltage Amplifier (OPA548) - Core Subcircuit
+* Matches SPEC.md exactly
+*
+* Pins: IN_BNC  OUT_AMP  DRV_TOP  VP  VN  GND
+* Parameters:
+*   RF_VAL = 10k (G=2) or 20k (G=3)
+*   CF_VAL = 100p (G=2) or 56p (G=3)
+*   R_ILIM = 75.0k (~0.84 A nominal peak, <0.95 A worst-case)
+
+.include "models/sbom088/OPA548.LIB"
+
+.model D_1N5819 D(Is=31.7u Rs=0.051 N=1.373 Cjo=110p M=0.35 Eg=0.69 Xti=2 BV=40 IBV=1m)
+
+.subckt OPA548_AMP IN_BNC OUT_AMP DRV_TOP VP VN GND params: RF_VAL=10k CF_VAL=100p R_ILIM=75.0k
+* Input network (Pin 1: +IN)
+R_PD    IN_BNC  GND     47k
+R_IN    IN_BNC  IN_P    10k
+C_IN    IN_P    GND     100p
+
+* Feedback network (Pin 2: -IN)
+R_G     IN_N    GND     10k
+R_F     DRV_TOP IN_N    {RF_VAL}
+C_F     OUT_AMP IN_N    {CF_VAL}
+
+* Current limit resistor (Pin 3: ILIM to Pin 4: V-)
+R_CL    ILIM    VN      {R_ILIM}
+
+* Local supply decoupling (Pins 4 & 5)
+C_VP1   VP      GND     100n
+C_VP2   VP      GND     470u Rser=0.1
+C_VN1   VN      GND     100n
+C_VN2   VN      GND     470u Rser=0.1
+
+* Output Zobel network (before shunt)
+R_ZOB   OUT_AMP ZOB_N   10
+C_ZOB   ZOB_N   GND     100n
+
+* Output Schottky clamp diodes (1N5819)
+D_CLMP_P OUT_AMP VP     D_1N5819
+D_CLMP_N VN      OUT_AMP D_1N5819
+
+* High-side 1 Ohm current-sense shunt
+R_SHUNT OUT_AMP DRV_TOP 1.0
+
+* OPA548: 1=+IN 2=-IN 3=ILIM 4=V- 5=V+ 6=OUT 7=E/S (open)
+XU1 IN_P IN_N ILIM VN VP OUT_AMP ES_NC OPA548
+* High-impedance tie to prevent floating node warning on E/S
+R_ES_NC ES_NC   GND     1G
+.ends OPA548_AMP
+
+* Realistic Electromechanical Voice-Coil Model for Arbor Scientific P7-1000
+* Nominal ~8 Ohm DC, ~0.4 mH voice coil inductance, mechanical resonance ~55 Hz
+.subckt WAVE_DRIVER_LOAD TOP BOT
+R_E     TOP     N1      7.6
+L_E     N1      N2      0.4m
+* Motional impedance (parallel RLC resonant at ~55 Hz, Q~2.5, Z_peak ~ 26 Ohm)
+R_M     N2      BOT     20.0
+L_M     N2      BOT     20m
+C_M     N2      BOT     420u
+.ends WAVE_DRIVER_LOAD

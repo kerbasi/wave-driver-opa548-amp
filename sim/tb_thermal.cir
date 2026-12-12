@@ -1,0 +1,33 @@
+* Testbench 4: Thermal & Power Dissipation Sweep (+/-15 V vs +/-12 V rails)
+* Sweeps sine-wave input amplitude (100 Hz) into 8 Ohm resistive load
+* Measures exact OPA548 IC dissipation, Shunt dissipation, and Zobel dissipation.
+
+.include "opa548_amp_core.lib"
+
+.step param VRAIL list 12 15
+.step param VIN_PK list 0.5 1.0 1.5 2.0 2.5 3.0 3.5 4.0 4.5 5.0
+
+V_POS   VP      0       DC {VRAIL}
+V_NEG   VN      0       DC {-VRAIL}
+
+* 100 Hz sine input
+V_IN    IN_BNC  0       SINE(0 {VIN_PK} 100)
+
+* Amplifier under test (G=2, R_ILIM=75.0k)
+XAMP IN_BNC OUT_AMP DRV_TOP VP VN 0 OPA548_AMP RF_VAL=10k CF_VAL=100p R_ILIM=75.0k
+
+* Nominal 8 Ohm load (worst-case resistive power draw near 0.9A limit)
+R_LOAD  DRV_TOP 0       8.0
+
+* Run 4 cycles (40 ms), measure over last 2 cycles (20 ms to 40 ms)
+.tran 0 40m 20m 20u
+
+* Power delivered by supplies (note: current leaves + terminal of V_POS, so -I(V_POS) is positive out)
+.meas TRAN p_supply AVG (-V(VP)*I(V_POS) - V(VN)*I(V_NEG))
+.meas TRAN p_load   AVG (V(DRV_TOP)*V(DRV_TOP)/8.0)
+.meas TRAN p_shunt  AVG ((V(OUT_AMP)-V(DRV_TOP))*(V(OUT_AMP)-V(DRV_TOP))/1.0)
+.meas TRAN p_ic     PARAM p_supply - p_load - p_shunt
+.meas TRAN v_drv_pk MAX V(DRV_TOP)
+.meas TRAN i_drv_pk MAX (V(OUT_AMP)-V(DRV_TOP))
+
+.end

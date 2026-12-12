@@ -1,0 +1,93 @@
+* Testbench 2: Loop Gain & Phase Margin Stability Analysis (Tian Probe Method)
+* Breaks the loop right at OPA548 inverting input (Pin 2) with Tian voltage/current injection.
+* Tests 7 load & gain corners.
+
+.include "models/sbom088/OPA548.LIB"
+.model D_1N5819 D(Is=31.7u Rs=0.051 N=1.373 Cjo=110p M=0.35 Eg=0.69 Xti=2 BV=40 IBV=1m)
+
+.subckt WAVE_DRIVER_LOAD TOP BOT
+R_E     TOP     N1      7.6
+L_E     N1      N2      0.4m
+R_M     N2      BOT     20.0
+L_M     N2      BOT     20m
+C_M     N2      BOT     420u
+.ends WAVE_DRIVER_LOAD
+
+* Power supplies
+V_POS   VP      0       DC 15
+V_NEG   VN      0       DC -15
+
+* Input grounded for loop-gain AC analysis
+R_PD    IN_BNC  0       47k
+V_IN    IN_BNC  0       DC 0
+R_IN    IN_BNC  IN_P    10k
+C_IN    IN_P    0       100p
+
+* Corner sweep:
+* 1: G=2, Voice-coil load (nominal)
+* 2: G=2, Pure 8 Ohm resistive
+* 3: G=2, High inductance 8 Ohm + 2 mH
+* 4: G=2, Open circuit (unplugged driver)
+* 5: G=2, Voice-coil + 10 nF cable capacitance
+* 6: G=2, Open circuit + 10 nF cable capacitance
+* 7: G=3 (20k / 56p), Voice-coil load
+.step param CORNER list 1 2 3 4 5 6 7
+
+.param RF_VAL = if(CORNER==7, 20k, 10k)
+.param CF_VAL = if(CORNER==7, 56p, 100p)
+
+* Feedback network connected to FB_NODE (outer side of Tian probe)
+R_G     FB_NODE 0       10k
+R_F     DRV_TOP FB_NODE {RF_VAL}
+C_F     OUT_AMP FB_NODE {CF_VAL}
+
+* Tian Loop Gain Probe between FB_NODE (x) and IN_N (y)
+* We use the standard Tian AC injection with two stepped runs (Prb=1 -> I_inj, Prb=2 -> V_inj)
+* OR even simpler and single-run: since Z_in of OPA548 pin 2 is very high (PNP input + 3pF),
+* we can use Tian 2-step (A/B) OR directly compute Tian formula in Python from Prb=1,2!
+.step param PRB list 1 2
+V_TIAN  FB_NODE IN_N    AC {if(PRB==2, 1, 0)}
+I_TIAN  0       IN_N    AC {if(PRB==1, 1, 0)}
+
+* Current limit resistor
+R_CL    ILIM    VN      75.0k
+
+* Supply decoupling
+C_VP1   VP      0       100n
+C_VP2   VP      0       470u Rser=0.1
+C_VN1   VN      0       100n
+C_VN2   VN      0       470u Rser=0.1
+
+* Zobel network before shunt
+R_ZOB   OUT_AMP ZOB_N   10
+C_ZOB   ZOB_N   0       100n
+
+* Clamp diodes
+D_CLMP_P OUT_AMP VP     D_1N5819
+D_CLMP_N VN      OUT_AMP D_1N5819
+
+* 1 Ohm high-side shunt
+R_SHUNT OUT_AMP DRV_TOP 1.0
+
+* OPA548
+XU1 IN_P IN_N ILIM VN VP OUT_AMP ES_NC OPA548
+R_ES_NC ES_NC   0       1G
+
+* Selectable Loads via switched impedances (using huge R when inactive)
+* Load 1 & 5 & 7: Voice coil
+R_SW1   DRV_TOP L1_TOP  {if(CORNER==1 | CORNER==5 | CORNER==7, 1u, 1G)}
+XLOAD1  L1_TOP  0       WAVE_DRIVER_LOAD
+
+* Load 2: Pure 8 Ohm
+R_SW2   DRV_TOP 0       {if(CORNER==2, 8.0, 1G)}
+
+* Load 3: 8 Ohm + 2 mH
+R_SW3   DRV_TOP L3_MID  {if(CORNER==3, 8.0, 1G)}
+L_SW3   L3_MID  0       2m
+
+* Capacitive load (Corners 5 and 6: 10 nF)
+R_SWC   DRV_TOP C_TOP   {if(CORNER==5 | CORNER==6, 1u, 1G)}
+C_CABLE C_TOP   0       10n
+
+.ac dec 100 10 10Meg
+.end
